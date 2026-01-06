@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getDomains, getSettings } from '../lib/db';
+import type { Env } from '../types';
+
+const { DB } = Astro.locals.runtime.env as Env;
+
+const settings = await getSettings(DB);
+const domains = await getDomains(DB, 'available');
+
+Astro.locals.settings = settings;
+
+const searchQuery = Astro.url.searchParams.get('q')?.toLowerCase() || '';
+const filteredDomains = searchQuery
+  ? domains.filter((d) => d.domain_name.toLowerCase().includes(searchQuery))
+  : domains;
+---
+
+<Layout title="域名列表">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">域名列表</h1>
+      <form method="GET" class="flex gap-2">
+        <input
+          type="text"
+          name="q"
+          value={searchQuery}
+          placeholder="搜索域名..."
+          class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+        />
+        <button
+          type="submit"
+          class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+        >
+          搜索
+        </button>
+      </form>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {filteredDomains.map((domain) => (
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+          <h3 class="text-xl font-bold text-gray-900 mb-2">{domain.domain_name}</h3>
+          <p class="text-gray-600 mb-4 line-clamp-2">{domain.description || '暂无描述'}</p>
+          <div class="flex justify-between items-center mb-4">
+            <span class="text-2xl font-bold text-primary-600">¥{domain.price.toLocaleString()}</span>
+            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">{domain.category}</span>
+          </div>
+          <div class="flex gap-2">
+            <a
+              href={`mailto:${settings.contact_email || 'contact@example.com'}?subject=购买域名: ${domain.domain_name}`}
+              class="flex-1 text-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+            >
+              立即购买
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {filteredDomains.length === 0 && (
+      <div class="text-center py-16">
+        <p class="text-gray-500 text-lg">未找到匹配的域名</p>
+      </div>
+    )}
+  </div>
+</Layout>

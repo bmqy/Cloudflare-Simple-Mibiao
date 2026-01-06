@@ -1,0 +1,572 @@
+/* ------------------------------------
+ * Typecho Simple Domain Table
+ *
+ * @author  bmqy
+ * @link  https: //www.bmqy.net/
+ * @update  2024-01-09
+ * --------------------------------- */
+
+/* ------------------
+ * Global style
+ * --------------- */
+body {
+  background-color: #FFF;
+  color: #444;
+  /*font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;*/
+  font-family: "Droid Serif", Georgia, "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Source Han Sans CN", "WenQuanYi Micro Hei","Microsoft Yahei", serif;
+  font-size: 87.5%;
+}
+
+a {
+  color: #3354AA;
+  text-decoration: none;
+}
+a:hover, a:active {
+  color: #444;
+}
+pre, code { 
+  background: #F3F3F3;
+  font-family: Menlo, Monaco, Consolas, "Lucida Console", "Courier New", monospace;
+  font-size: .92857em;
+}
+code { padding: 2px 4px; color: #B94A48; }
+pre {
+  padding: 8px;
+  overflow: auto;
+  max-height: 400px;
+}
+pre code {
+  padding: 3px;
+  color: #444;
+}
+
+blockquote {
+  margin: 1em 0;
+  padding-left: 1.5em;
+  border-left: 4px solid #eee;
+  color: #666;
+}
+
+table {
+  border: 1px solid #ddd;
+  width: 100%;
+}
+table th,
+table td {
+  padding: 5px 10px;
+  border: 1px solid #eee;
+}
+table th {
+  background: #f3f3f3;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "WenQuanYi Micro Hei","Microsoft Yahei", sans-serif;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="password"],
+textarea {
+  padding: 5px;
+  border: 1px solid #E9E9E9;
+  width: 100%;
+
+  border-radius: 2px;
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+textarea {
+  resize: vertical;
+}
+
+
+/* Special link style */
+.post-meta a,
+.post-content a,
+.widget a,
+.comment-content a {
+  border-bottom: 1px solid #EEE;
+}
+
+.post-meta a:hover,
+.post-content a:hover,
+.widget a:hover,
+.comment-content a:hover {
+  border-bottom-color: transparent;
+}
+
+/* ------------------
+ * Header
+ * --------------- */
+
+#header {
+  padding: 35px 0;
+}
+
+#logo {
+  color: #333;
+  font-size: 2.5em;
+}
+#logo img {
+  margin: 0 0 0.5em;
+  max-height: 100px;
+  display: inline-block;
+}
+
+.description {
+  margin: .5em 0 0;
+  color: #999;
+  font-style: italic;
+}
+
+/* ------------------
+ * Main
+ * --------------- */
+
+.post {
+  padding: 15px 0 20px;
+  border-bottom: 1px solid #EEE;
+}
+.post-title {
+  margin: .83em 0;
+  font-size: 1.4em;
+}
+.post-meta {
+  margin-top: -0.5em;
+  padding: 0;
+  color: #999;
+  font-size: .92857em;
+}
+.post-meta li {
+  display: inline-block;
+  margin: 0 8px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid #EEE;
+}
+.post-meta li:first-child {
+  margin-left: 0;
+  padding-left: 0;
+  border: none;
+}
+.post-content {
+  line-height: 1.5;
+}
+.post .tags {
+  clear: both;
+}
+
+.post-near {
+  list-style: none;
+  margin: 30px 0;
+  padding: 0;
+  color: #999;
+}
+.post-near li {
+  margin: 10px 0;
+}
+
+.archive-title {
+  margin: 1em 0 -1em;
+  padding-top: 20px;
+  color: #999;
+  font-size: 1em;
+}
+.more {
+  text-align: center;
+}
+.more a {
+  border: none;
+}
+.protected .text {
+  width: 50%;
+}
+
+/* Page nav */
+
+.page-navigator {
+  list-style: none;
+  margin: 25px 0;
+  padding: 0;
+  text-align: center;
+}
+.page-navigator li {
+  display: inline-block;
+  margin: 0 4px;
+}
+.page-navigator a {
+  display: inline-block;
+  padding: 5px 10px;
+  border: 1px solid #DDD;
+}
+.page-navigator a:hover {
+  background: #F3F3F3;
+}
+.page-navigator .current a {
+  background: #F6F6F6;
+}
+
+#comments {
+  padding-top: 30px;
+}
+
+.response {
+  padding-top: 15px;
+}
+
+.comment-list,
+.comment-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-list li {
+  padding: 14px;
+  margin-top: 10px;
+  border: 1px solid #EEE;
+  border-radius: 2px;
+}
+
+.comment-list li.comment-level-odd {
+  background: #F6F6F3;
+}
+.comment-list li.comment-level-even {
+  background: #FFF;
+}
+
+.comment-list li.comment-by-author {
+  background: #FFF9E8;
+}
+.comment-list li .comment-reply {
+  text-align: right;
+  font-size: .92857em;
+}
+.comment-meta a {
+  color: #999;
+}
+.comment-author {
+  display: block;
+  margin-bottom: 3px;
+  color: #444;
+}
+.comment-author .avatar {
+  float: left;
+  margin: 1px 10px 0 0;
+  border-radius: 3px;
+}
+.comment-author cite {
+  font-weight: bold;
+  font-style: normal;
+}
+.comment-author .comment-by-author {
+  padding: 1px 4px;
+  margin-left: 10px;
+  background: #444;
+  color: #FFF;
+  font-size: .92857em;
+}
+.comment-awaiting-moderation {
+  float: right;
+  margin-top: -20px;
+  color: #777;
+}
+.comment-list .respond {
+  margin-top: 15px;
+  border-top: 1px solid #EEE;
+}
+
+#comment-form label {
+  display: block;
+  margin-bottom: .5em;
+  font-weight: bold;
+}
+
+#comment-form .required:after {
+  content: " *";
+  color: #C00;
+}
+
+#secondary {
+  font-size: .92857em;
+}
+.widget {
+  margin-bottom: 30px;
+}
+.widget-list {
+  list-style: none;
+  padding: 0;
+}
+.widget-list li {
+  margin: 5px 0;
+  line-height: 1.6;
+}
+.widget-list li ul {
+  margin-left: 15px;
+}
+
+.widget img {
+  max-width: 100%;
+}
+
+#footer {
+  margin-top: 15px;
+  padding: 20px 0;
+  color: #999;
+}
+#footer a {
+  color: #999;
+}
+#footer a:hover {
+  color: #777;
+}
+
+/* ------------------
+ * Helper
+ * --------------- */
+
+.btn {
+  padding: 0 12px;
+  line-height: 32px;
+  display: inline-block;
+  border: 1px solid #2D6CC0;
+  border-radius: 2px;
+  color: #FFF;
+  background: #4B8CDC;
+}
+.btn:hover {
+  background: #6EA1E3;
+}
+
+.clear {
+  clear: both;
+}
+
+.alignleft,
+.img-left {
+  float: left;
+  margin: 0 15px 0 0;
+}
+.alignright,
+.img-right {
+  float: right;
+  margin: 0 0 0 15px;
+}
+.aligncenter,
+.img-center {
+  display: block;
+  margin: 0 auto;
+}
+
+.tag {
+  background-color: #ddd;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.tag-blue {
+  background: #17a2b8;
+  color: #fff;
+}
+
+.void {
+  background: #ebebeb;
+  border: 1px dashed #9b9b9b;
+}
+.tag-green {
+  background: #28a745;
+  color: #fff;
+}
+
+.tag-red {
+  background: #dc3545;
+  color: #fff;
+}
+
+.tag-yellow {
+  background: #e3e747;
+  color: #fff;
+}
+
+/* author style */
+
+.table tbody tr:nth-child(even) {
+  background: #f5f5f5;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+.social-item a {
+  display: block;
+}
+
+.social-item a:hover {
+  background: #ecf6ff;
+  border-radius: 5px;
+}
+
+.post-meta li:first-child {
+  color: #000;
+}
+
+.social-item a {
+  display: block;
+}
+
+.social-item a:hover {
+  background: #ecf6ff;
+  border-radius: 5px;
+}
+
+.post-meta li:first-child {
+  color: #000;
+}
+
+.toc {
+  padding: 1em;
+  border-radius: 0.4em;
+  background-color: #f1f3f4;
+}
+
+.social-item a{
+  display: block;
+}
+
+.social-item a:hover{
+  background: #ecf6ff;
+  border-radius: 5px;
+}
+
+.post {
+    border-radius: 5px;
+    background: #fff;
+}
+
+.container {
+    margin: auto;
+}
+
+.grid {
+    margin-top: 15px;
+}
+@media (max-width: 767px) {
+  #nav-menu {
+    float: none;
+    display: block;
+    text-align: center;
+  }
+  #nav-menu .parent {
+    position: relative;
+  }
+  #nav-menu ul {
+    display: none;
+    position: absolute;
+    left: 50%;
+    width: 160px;
+    margin-left: -80px;
+    border: 1px solid #EEE;
+    border-radius: 0 0 3px 3px;
+    background: #FFF;
+    z-index: 250;
+  }
+  #nav-menu ul li {
+    display: block;
+    border-top: 1px solid #EEE;
+    margin: 0;
+  }
+  #nav-menu ul a {
+    display: block;
+    margin: 0;
+    padding: 8px 0;
+  }
+  #nav-menu ul ul {
+    display: none;
+    position: static;
+    border: none;
+    background: none;
+  }
+  #nav-menu ul ul a {
+    padding-left: 20px;
+  }
+  .site-name {
+    text-align: center;
+    border-bottom: 1px solid #EEE;
+  }
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-size: 81.25%;
+  }
+  #nav-menu a {
+    float: none;
+    display: inline-block;
+    margin: 0 -2px;
+  }
+}
+
+@media (max-width: 768px) {
+  #header,
+  .post-title,
+  .post-meta {
+    text-align: center;
+  }
+}
+
+@media (min-width: 992px) {
+
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 952px;
+  }
+}
+
+
+/*
+* Hide from both screenreaders and browsers: h5bp.com/u
+*/
+.hidden {
+  display: none !important;
+  visibility: hidden; }
+
+/*
+* Hide only visually, but have it available for screenreaders: h5bp.com/v
+*/
+.sr-only {
+  border: 0;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px; }
+
+/*
+* Extends the .sr-only class to allow the element to be focusable
+* when navigated to via the keyboard: h5bp.com/p
+*/
+.sr-only.focusable:active,
+.sr-only.focusable:focus {
+  clip: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  position: static;
+  width: auto; }
+
+/*
+* Hide visually and from screenreaders, but maintain layout
+*/
+.invisible {
+  visibility: hidden; }

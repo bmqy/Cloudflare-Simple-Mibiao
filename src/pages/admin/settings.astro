@@ -1,0 +1,127 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSession } from '../../lib/auth';
+import { getSettings } from '../../lib/db';
+import type { Env } from '../../types';
+
+const session = getSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect('/login');
+}
+
+const { DB } = Astro.locals.runtime.env as Env;
+const settings = await getSettings(DB);
+---
+
+<AdminLayout title="网站设置">
+  <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">网站设置</h1>
+
+  <div class="bg-white rounded-lg shadow p-4 sm:p-6">
+    <form id="settingsForm" class="space-y-4 sm:space-y-6">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">网站标题</label>
+        <input
+          type="text"
+          name="site_title"
+          value={settings.site_title || ''}
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">网站描述</label>
+        <textarea
+          name="site_description"
+          rows="3"
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        >{settings.site_description || ''}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">网站关键词</label>
+        <input
+          type="text"
+          name="site_keywords"
+          value={settings.site_keywords || ''}
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        />
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">多个关键词用逗号分隔</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Logo 地址</label>
+        <input
+          type="text"
+          name="site_logo"
+          value={settings.site_logo || ''}
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">页脚链接文本</label>
+        <input
+          type="text"
+          name="footer_text"
+          value={settings.footer_text || ''}
+          placeholder="例如：我在用的 VPS 推荐"
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        />
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">留空则不显示</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">页脚链接地址</label>
+        <input
+          type="text"
+          name="footer_link"
+          value={settings.footer_link || ''}
+          placeholder="https://example.com"
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">页脚链接标题</label>
+        <input
+          type="text"
+          name="footer_title"
+          value={settings.footer_title || ''}
+          placeholder="鼠标悬停时显示的提示文字"
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base"
+        />
+      </div>
+
+      <div>
+        <button
+          type="submit"
+          class="px-4 sm:px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm sm:text-base"
+        >
+          保存设置
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script is:inline>
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      const response = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        alert('保存成功');
+        location.reload();
+      } else {
+        alert('保存失败');
+      }
+    });
+  </script>
+</AdminLayout>

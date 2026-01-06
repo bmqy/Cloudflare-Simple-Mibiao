@@ -1,0 +1,81 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSession } from '../../lib/auth';
+import { getContacts, getDomains, getSettings } from '../../lib/db';
+import type { Env } from '../../types';
+
+const session = getSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect('/login');
+}
+
+const { DB } = Astro.locals.runtime.env as Env;
+const domains = await getDomains(DB);
+const contacts = await getContacts(DB);
+const settings = await getSettings(DB);
+
+const stats = {
+  totalDomains: domains.length,
+  availableDomains: domains.filter((d) => d.status === 'available').length,
+  soldDomains: domains.filter((d) => d.status === 'sold').length,
+  contacts: contacts.length,
+};
+---
+
+<AdminLayout title="仪表板">
+  <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">仪表板</h1>
+  
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
+    <div class="bg-white p-3 sm:p-6 rounded-lg shadow">
+      <h3 class="text-gray-500 text-xs sm:text-sm font-medium mb-2">总域名数</h3>
+      <p class="text-2xl sm:text-3xl font-bold text-gray-900">{stats.totalDomains}</p>
+    </div>
+    
+    <div class="bg-white p-4 sm:p-6 rounded-lg shadow">
+      <h3 class="text-gray-500 text-xs sm:text-sm font-medium mb-2">可售域名</h3>
+      <p class="text-2xl sm:text-3xl font-bold text-green-600">{stats.availableDomains}</p>
+    </div>
+    
+    <div class="bg-white p-4 sm:p-6 rounded-lg shadow">
+      <h3 class="text-gray-500 text-xs sm:text-sm font-medium mb-2">已售域名</h3>
+      <p class="text-2xl sm:text-3xl font-bold text-blue-600">{stats.soldDomains}</p>
+    </div>
+    
+    <div class="bg-white p-4 sm:p-6 rounded-lg shadow">
+      <h3 class="text-gray-500 text-xs sm:text-sm font-medium mb-2">联系方式</h3>
+      <p class="text-2xl sm:text-3xl font-bold text-purple-600">{stats.contacts}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-4 sm:p-6">
+    <h2 class="text-lg sm:text-xl font-bold text-gray-900 mb-4">快速操作</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <a href="/admin/domains" class="p-4 border border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition">
+        <h3 class="font-semibold text-gray-900 mb-2 text-sm sm:text-base">域名管理</h3>
+        <p class="text-xs sm:text-sm text-gray-600">添加、编辑或删除域名</p>
+      </a>
+      <a href="/admin/settings" class="p-4 border border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition">
+        <h3 class="font-semibold text-gray-900 mb-2 text-sm sm:text-base">网站设置</h3>
+        <p class="text-xs sm:text-sm text-gray-600">修改网站标题、描述等</p>
+      </a>
+      <a href="/admin/contacts" class="p-4 border border-gray-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition">
+        <h3 class="font-semibold text-gray-900 mb-2 text-sm sm:text-base">联系方式</h3>
+        <p class="text-xs sm:text-sm text-gray-600">管理联系方式信息</p>
+      </a>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-4 sm:p-6 mt-8">
+    <h2 class="text-lg sm:text-xl font-bold text-gray-900 mb-4">网站信息</h2>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">网站标题</dt>
+        <dd class="mt-1 text-sm text-gray-900 break-words">{settings.site_title || '未设置'}</dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">网站描述</dt>
+        <dd class="mt-1 text-sm text-gray-900 break-words">{settings.site_description || '未设置'}</dd>
+      </div>
+    </dl>
+  </div>
+</AdminLayout>

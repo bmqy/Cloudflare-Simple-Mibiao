@@ -1,0 +1,217 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSession } from '../../lib/auth';
+import { getDomains } from '../../lib/db';
+import type { Env } from '../../types';
+
+const session = getSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect('/login');
+}
+
+const { DB } = Astro.locals.runtime.env as Env;
+const domains = await getDomains(DB);
+---
+
+<AdminLayout title="域名管理">
+  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">域名管理</h1>
+    <button
+      onclick="showAddModal()"
+      class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors self-start sm:self-auto"
+    >
+      添加域名
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg shadow overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">域名</th>
+          <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden sm:table-cell">价格</th>
+          <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">平台</th>
+          <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
+          <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        {domains.map((domain) => (
+          <tr class="hover:bg-gray-50">
+            <td class="px-3 sm:px-6 py-4 text-sm sm:text-base">{domain.domain_name}</td>
+            <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm sm:text-base hidden sm:table-cell">¥{domain.price.toLocaleString()}</td>
+            <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm hidden md:table-cell">
+              {domain.platform_url ? (
+                <a href={domain.platform_url} target="_blank" rel="noopener noreferrer" class="border-b border-dashed border-gray-400 hover:border-gray-600 hover:text-primary-600 transition-colors">
+                  {domain.category}
+                </a>
+              ) : (
+                <span>{domain.category}</span>
+              )}
+            </td>
+            <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
+              <span class={`px-2 py-1 text-xs rounded-full ${
+                domain.status === 'available' ? 'bg-green-100 text-green-800' :
+                domain.status === 'sold' ? 'bg-gray-100 text-gray-800' :
+                'bg-yellow-100 text-yellow-800'
+              }`}>
+                {domain.status === 'available' ? '可售' : domain.status === 'sold' ? '已售' : '保留'}
+              </span>
+            </td>
+            <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm">
+              <button
+                onclick={`editDomain(${domain.id})`}
+                class="text-primary-600 hover:text-primary-900 mr-2 sm:mr-3 block sm:inline"
+              >
+                编辑
+              </button>
+              <button
+                onclick={`deleteDomain(${domain.id}, '${domain.domain_name}')`}
+                class="text-red-600 hover:text-red-900"
+              >
+                删除
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="domainModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-lg p-6 sm:p-8 max-w-md w-full max-h-screen overflow-y-auto">
+      <h2 id="modalTitle" class="text-xl sm:text-2xl font-bold mb-4">添加域名</h2>
+      <form id="domainForm" class="space-y-4">
+        <input type="hidden" id="domainId" />
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            域名
+            <span class="text-red-600 font-semibold">*</span>
+          </label>
+          <input type="text" id="domainName" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm sm:text-base" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            价格
+            <span class="text-red-600 font-semibold">*</span>
+          </label>
+          <input type="number" id="price" required step="0.01" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm sm:text-base" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            平台
+            <span class="text-red-600 font-semibold">*</span>
+          </label>
+          <input type="text" id="category" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm sm:text-base" placeholder="如：阿里云、万网等" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            平台售卖链接
+            <span class="text-gray-400">(可选)</span>
+          </label>
+          <input type="url" id="platformUrl" placeholder="https://example.com/domain" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm sm:text-base" />
+          <p class="text-xs sm:text-sm text-gray-500 mt-1">留空则不显示链接</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            状态
+            <span class="text-red-600 font-semibold">*</span>
+          </label>
+          <select id="status" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm sm:text-base">
+            <option value="available">可售</option>
+            <option value="reserved">保留</option>
+            <option value="sold">已售</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            描述
+            <span class="text-gray-400">(可选)</span>
+          </label>
+          <textarea id="description" rows="3" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm sm:text-base"></textarea>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition-colors text-sm sm:text-base">
+            保存
+          </button>
+          <button type="button" onclick="closeModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition-colors text-sm sm:text-base">
+            取消
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script is:inline>
+    function showAddModal() {
+      document.getElementById('modalTitle').textContent = '添加域名';
+      document.getElementById('domainForm').reset();
+      document.getElementById('domainId').value = '';
+      document.getElementById('domainModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('domainModal').classList.add('hidden');
+    }
+
+    async function editDomain(id) {
+      const response = await fetch(`/api/domains/${id}`);
+      const domain = await response.json();
+      
+      document.getElementById('modalTitle').textContent = '编辑域名';
+      document.getElementById('domainId').value = domain.id;
+      document.getElementById('domainName').value = domain.domain_name;
+      document.getElementById('price').value = domain.price;
+      document.getElementById('category').value = domain.category;
+      document.getElementById('platformUrl').value = domain.platform_url || '';
+      document.getElementById('status').value = domain.status;
+      document.getElementById('description').value = domain.description || '';
+      document.getElementById('domainModal').classList.remove('hidden');
+    }
+
+    async function deleteDomain(id, name) {
+      if (!confirm(`确定要删除域名 ${name} 吗?`)) return;
+      
+      const response = await fetch(`/api/domains/${id}`, { method: 'DELETE' });
+      if (response.ok) {
+        location.reload();
+      } else {
+        alert('删除失败');
+      }
+    }
+
+    document.getElementById('domainForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const id = document.getElementById('domainId').value;
+      const data = {
+        domain_name: document.getElementById('domainName').value,
+        price: parseFloat(document.getElementById('price').value),
+        category: document.getElementById('category').value,
+        platform_url: document.getElementById('platformUrl').value || null,
+        status: document.getElementById('status').value,
+        description: document.getElementById('description').value,
+      };
+
+      const url = id ? `/api/domains/${id}` : '/api/domains';
+      const method = id ? 'PUT' : 'POST';
+
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          location.reload();
+        } else {
+          const errorData = await response.json();
+          alert(`保存失败: ${errorData.error}${errorData.details ? ' - ' + errorData.details : ''}`);
+        }
+      } catch (error) {
+        alert(`保存失败: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    });
+  </script>
+</AdminLayout>

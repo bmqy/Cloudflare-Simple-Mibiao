@@ -1,0 +1,46 @@
+---
+const { title } = Astro.props;
+const settings = Astro.locals.settings || {};
+const siteTitle = settings.site_title || '域名米表';
+const siteDescription = settings.site_description || '优质域名出售';
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title ? `${title} - ${siteTitle}` : siteTitle}</title>
+    <meta name="description" content={siteDescription} />
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <a href="/" class="text-2xl font-bold text-primary-600">
+              {siteTitle}
+            </a>
+          </div>
+          <div class="flex items-center space-x-4">
+            <a href="/" class="text-gray-700 hover:text-primary-600">首页</a>
+            <a href="/domains" class="text-gray-700 hover:text-primary-600">域名列表</a>
+            <a href="/admin" class="text-gray-700 hover:text-primary-600">管理</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="bg-white border-t mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="text-center text-gray-600">
+          <p>&copy; {new Date().getFullYear()} {siteTitle}. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
