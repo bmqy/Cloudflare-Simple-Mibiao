@@ -6,7 +6,6 @@ dist
 .env
 .env.local
 .astro
-.github
 /*.sql
 
 # 动态生成的配置文件
