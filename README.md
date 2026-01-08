@@ -107,6 +107,40 @@ npx wrangler pages deploy ./dist
 
 ⚠️ **重要**: 请使用强密码，避免使用简单密码如 `admin123`
 
+## D1 数据库构建时变量配置
+
+D1 数据库的 ID 和名称需要在 Cloudflare Workers 控制面板中配置为构建时变量。这些变量会被 `generate-wrangler-config.js` 脚本读取，动态生成 `wrangler.toml` 配置。
+
+### 配置步骤
+
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)
+2. 进入 **Workers & Pages** → 选择你的项目
+3. 点击 **Settings** → **Build & deploy** 
+4. 在 **Build environment variables** 中添加以下变量（变量名称必须完全匹配）：
+   - **变量名**: `D1_DATABASE_ID` → **值**: 数据库 ID（从下方获取）
+   - **变量名**: `D1_DATABASE_NAME` → **值**: 数据库名称（如 `mibiao_db`）
+
+### 获取数据库信息
+
+在本地运行以下命令查看 D1 数据库列表：
+
+```bash
+npx wrangler d1 list
+```
+
+输出示例：
+```
+┌─────────────────┬──────────────────────────────────┬─────────┬─────────────────┐
+│ Name            │ ID                               │ Created │ Last Modified   │
+├─────────────────┼──────────────────────────────────┼─────────┼─────────────────┤
+│ mibiao_db       │ xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx │ ...     │ ...             │
+└─────────────────┴──────────────────────────────────┴─────────┴─────────────────┘
+```
+
+- **Name** 的值（如 `mibiao_db`）→ 对应 `D1_DATABASE_NAME`
+- **ID** 的值 → 对应 `D1_DATABASE_ID`
+
+
 ## 数据库表结构
 
 ⚠️ **注**: 管理员账号信息通过环境变量存储，不在数据库中创建。
@@ -127,6 +161,7 @@ npx wrangler pages deploy ./dist
 - `id`: 主键
 - `key`: 设置键
 - `value`: 设置值
+- `analytics_code`: 统计代码（HTML/JavaScript）
 - `updated_at`: 更新时间
 
 ### contacts (联系方式表)
@@ -158,6 +193,8 @@ npx wrangler pages deploy ./dist
 - 网站描述
 - 网站关键词
 - Logo 地址
+- 页脚链接（文本、地址、标题）
+- 统计代码（Google Analytics、百度统计等）
 
 ### 联系方式管理
 - 添加联系方式
