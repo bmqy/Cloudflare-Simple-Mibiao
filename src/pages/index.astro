@@ -64,6 +64,9 @@ Astro.locals.settings = settings;
     <meta name="keywords" content={siteKeywords} />
     <meta name="generator" content="Typecho 1.2.1" />
     <meta name="template" content="simple" />
+    {settings.analytics_code && (
+      <Fragment set:html={settings.analytics_code} />
+    )}
 </head>
 <body>
 <header id="header" class="container mx-auto">

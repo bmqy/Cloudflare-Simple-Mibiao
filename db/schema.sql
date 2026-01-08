@@ -25,7 +25,8 @@ INSERT INTO settings (key, value) VALUES
 ('site_title', '域名米表'),
 ('site_description', '优质域名出售'),
 ('site_keywords', '域名,米表,域名交易'),
-('site_logo', '/logo.png');
+('site_logo', '/logo.png'),
+('analytics_code', '');
 
 -- 联系方式表
 CREATE TABLE IF NOT EXISTS contacts (

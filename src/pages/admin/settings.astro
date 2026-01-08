@@ -93,6 +93,17 @@ const settings = await getSettings(DB);
       </div>
 
       <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">统计代码</label>
+        <textarea
+          name="analytics_code"
+          rows="6"
+          placeholder="粘贴您的统计代码（如Google Analytics、百度统计等），留空则不显示"
+          class="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm sm:text-base font-mono"
+        >{settings.analytics_code || ''}</textarea>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">支持 HTML 和 JavaScript 代码</p>
+      </div>
+
+      <div>
         <button
           type="submit"
           class="px-4 sm:px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm sm:text-base"
